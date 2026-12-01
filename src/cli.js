@@ -11,6 +11,7 @@ Usage:
   homingpigeon verify <phone> <code>              Finish verifying and save the key
   homingpigeon send <message>                     Text yourself (or pipe the message in)
   homingpigeon status                             Show messages left and the last send
+  homingpigeon upgrade                            Get the link to pay for more texts (or manage your plan)
   homingpigeon key                                Print the saved key
   homingpigeon hook install <agent> [--after N]   Text you when the agent finishes or waits on you
   homingpigeon hook uninstall <agent>             Remove those hooks
@@ -26,7 +27,7 @@ function parse(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (!arg.startsWith('--')) positional.push(arg);
-    else if (arg === '--json' || arg === '--help' || arg === '--version') flags[arg.slice(2)] = true;
+    else if (['--json', '--help', '--version', '--no-open'].includes(arg)) flags[arg.slice(2)] = true;
     else {
       flags[arg.slice(2)] = argv[i + 1];
       i += 1;
@@ -70,7 +71,33 @@ async function send(positional, flags) {
 async function status(flags) {
   const s = await api.status();
   const last = s.last_send ? `${s.last_send.status} (${s.last_send.id})` : 'none';
-  print(flags, s, `Phone: ${s.phone}${s.paused ? ' (paused: text START to resume)' : ''}\nMessages left: ${s.messages_remaining}\nLast send: ${last}`);
+  const plan = s.upgrade_url ? `\nPlan: free. For more texts, run: homingpigeon upgrade` : s.manage_url ? '\nPlan: paid' : '';
+  print(flags, s, `Phone: ${s.phone}${s.paused ? ' (paused: text START to resume)' : ''}\nMessages left: ${s.messages_remaining}${plan}\nLast send: ${last}`);
+}
+
+// Best effort, only for a person at a terminal. Agents and scripts get the printed link.
+function openBrowser(url) {
+  const { spawn } = require('child_process');
+  const [cmd, args] =
+    process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : ['xdg-open', [url]];
+  try {
+    spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
+  } catch {
+    // No browser here; the link is already printed.
+  }
+}
+
+async function upgrade(flags) {
+  const s = await api.status();
+  if (s.manage_url) {
+    return print(flags, { plan: 'paid', manage_url: s.manage_url }, `You're on the paid plan. To change your card or cancel, open:\n${s.manage_url}`);
+  }
+  if (!s.upgrade_url) {
+    throw new api.ApiError('upgrade_unavailable', 'Upgrading is not available right now.', 'Try again later.');
+  }
+  const data = { plan: 'free', messages_remaining: s.messages_remaining, upgrade_url: s.upgrade_url, upgrade_offer: s.upgrade_offer };
+  print(flags, data, `${s.upgrade_offer ? `The paid plan is ${s.upgrade_offer}. ` : ''}Open this to upgrade:\n${s.upgrade_url}`);
+  if (!flags.json && process.stdout.isTTY && !flags['no-open']) openBrowser(s.upgrade_url);
 }
 
 function key() {
@@ -111,6 +138,7 @@ async function main(argv) {
     case 'verify': return verify(rest, flags);
     case 'send': return send(rest, flags);
     case 'status': return status(flags);
+    case 'upgrade': return upgrade(flags);
     case 'key': return key();
     case 'hook': return hook(rest, flags);
     case 'mcp': return require('./mcp').serve();

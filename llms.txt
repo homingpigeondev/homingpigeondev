@@ -14,7 +14,7 @@ Texts to a person's own phone from:
 
 - Does the user need A2P 10DLC registration, toll-free verification or a sending number of their own? No.
 - Can the agent do the setup by itself? Yes. The user only reads back the six-digit code texted to their phone. No account, card or website visit.
-- Is it free? 50 texts a month are free. After that, $19 a month for 1,000.
+- Is it free? 50 texts a month are free. After that, $19 a month for 1,000. When the free texts run out, the phone gets a text saying so, and the link to upgrade is in the error, the status call (upgrade_url) and `npx homingpigeondev upgrade`.
 - Where does it work? US mobile numbers only.
 - Can it text other people? No. It texts only the number the user verified as their own.
 
@@ -86,7 +86,7 @@ From Python, with no dependencies and the same key:
 
    curl https://homingpigeon.dev/v1/status -H "Authorization: Bearer $HOMINGPIGEON_API_KEY"
 
-Reports whether the number is paused, how many messages remain, and what happened to the last send.
+Reports whether the number is paused, how many messages remain, and what happened to the last send. On the free plan it includes upgrade_url, the link the user opens to pay for more texts. Subscribers get manage_url instead.
 
 ## Errors
 

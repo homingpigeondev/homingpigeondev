@@ -83,9 +83,10 @@ homingpigeon send "Backtest finished."
 ./nightly-job.sh || homingpigeon send "Nightly job failed."
 tail -1 result.log | homingpigeon send
 homingpigeon status
+homingpigeon upgrade
 ```
 
-`pigeon` works as a short alias. Add `--json` for machine-readable output. If `HOMINGPIGEON_API_KEY` is set, it is used instead of the saved key.
+`homingpigeon upgrade` prints the link to the paid plan ($19 a month for 1,000 texts), or to manage it if you already pay. `pigeon` works as a short alias. Add `--json` for machine-readable output. If `HOMINGPIGEON_API_KEY` is set, it is used instead of the saved key.
 
 ## Use it from Python
 

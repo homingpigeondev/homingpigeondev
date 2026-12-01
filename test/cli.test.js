@@ -75,6 +75,23 @@ test('status and key report the saved account', async () => {
   assert.equal((await run(['key'])).stdout.trim(), 'hp_test');
 });
 
+test('upgrade prints the link to pay, and the plan page for subscribers', async () => {
+  assert.equal((await run(['upgrade'])).code, 1, 'needs a key');
+  await signIn();
+  const free = await run(['upgrade']);
+  assert.equal(free.code, 0);
+  assert.match(free.stdout, /\$19 a month for 1,000 texts/);
+  assert.match(free.stdout, /https:\/\/example\.test\/buy\/1\.abc/);
+  assert.match((await run(['status'])).stdout, /homingpigeon upgrade/);
+  assert.equal(JSON.parse((await run(['upgrade', '--json'])).stdout).upgrade_url, 'https://example.test/buy/1.abc');
+
+  api.state.plan = 'paid';
+  const paid = await run(['upgrade']);
+  assert.match(paid.stdout, /paid plan/);
+  assert.match(paid.stdout, /https:\/\/example\.test\/buy\/1\.abc/);
+  assert.doesNotMatch((await run(['status'])).stdout, /upgrade/);
+});
+
 test('hook install refuses until the phone is verified', async () => {
   const result = await run(['hook', 'install', 'claude-code']);
   assert.equal(result.code, 1);

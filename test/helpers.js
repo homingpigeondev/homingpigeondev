@@ -8,6 +8,7 @@ const path = require('path');
 // A stand-in API that records requests and mirrors the real server's rules.
 async function mockApi() {
   const calls = [];
+  const state = { plan: 'free' };
   const server = http.createServer((req, res) => {
     let raw = '';
     req.on('data', (c) => (raw += c));
@@ -31,7 +32,9 @@ async function mockApi() {
         return json(202, { id: 'msg_1', status: 'queued', messages_remaining: 49 });
       }
       if (req.url === '/v1/status') {
-        return json(200, { verified: true, paused: false, phone: '***-***-1234', messages_remaining: 49, last_send: null });
+        const base = { verified: true, paused: false, phone: '***-***-1234', messages_remaining: 49, last_send: null };
+        if (state.plan === 'paid') return json(200, { ...base, plan: 'paid', manage_url: 'https://example.test/buy/1.abc' });
+        return json(200, { ...base, plan: 'free', upgrade_url: 'https://example.test/buy/1.abc', upgrade_offer: '$19 a month for 1,000 texts' });
       }
       return fail(404, 'not_found', 'There is no such endpoint.', 'See the spec.');
     });
@@ -40,6 +43,7 @@ async function mockApi() {
   return {
     url: `http://127.0.0.1:${server.address().port}`,
     calls,
+    state,
     sends: () => calls.filter((c) => c.url === '/v1/send'),
     close: () => new Promise((resolve) => server.close(resolve))
   };

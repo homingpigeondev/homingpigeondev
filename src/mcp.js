@@ -47,7 +47,7 @@ const TOOLS = [
   {
     name: 'status',
     description:
-      'Report whether the phone is verified or paused, how many messages remain, and what happened to the last send. It sends nothing.',
+      'Report whether the phone is verified or paused, how many messages remain, and what happened to the last send. On the free plan it includes upgrade_url, the link the user opens to pay for more texts; subscribers get manage_url to change or cancel. It sends nothing.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: true }
   }
