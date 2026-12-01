@@ -138,6 +138,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text when a deploy finishes or fails](https://homingpigeon.dev/use-cases/deploy-finished)
 - [Send a text to yourself from a Vercel cron job](https://homingpigeon.dev/use-cases/send-text-from-vercel-cron)
 - [Get a text when someone logs into your server](https://homingpigeon.dev/use-cases/ssh-login-alerts)
+- [Send a text to yourself from FastAPI](https://homingpigeon.dev/use-cases/send-text-from-fastapi)
 
 ## Links
 
