@@ -139,6 +139,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Send a text to yourself from a Vercel cron job](https://homingpigeon.dev/use-cases/send-text-from-vercel-cron)
 - [Get a text when someone logs into your server](https://homingpigeon.dev/use-cases/ssh-login-alerts)
 - [Send a text to yourself from FastAPI](https://homingpigeon.dev/use-cases/send-text-from-fastapi)
+- [Get a text when a Jupyter cell finishes](https://homingpigeon.dev/use-cases/jupyter-cell-finished)
 
 ## Links
 
