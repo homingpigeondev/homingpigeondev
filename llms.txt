@@ -140,6 +140,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text when someone logs into your server](https://homingpigeon.dev/use-cases/ssh-login-alerts)
 - [Send a text to yourself from FastAPI](https://homingpigeon.dev/use-cases/send-text-from-fastapi)
 - [Get a text when a Jupyter cell finishes](https://homingpigeon.dev/use-cases/jupyter-cell-finished)
+- [Get text alerts without buying a phone number](https://homingpigeon.dev/use-cases/text-alerts-without-a-phone-number)
 
 ## Links
 
