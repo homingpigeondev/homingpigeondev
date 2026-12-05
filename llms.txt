@@ -142,6 +142,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text when a Jupyter cell finishes](https://homingpigeon.dev/use-cases/jupyter-cell-finished)
 - [Get text alerts without buying a phone number](https://homingpigeon.dev/use-cases/text-alerts-without-a-phone-number)
 - [Get a text when Bitcoin hits your price](https://homingpigeon.dev/use-cases/crypto-price-alerts)
+- [Send a text to yourself from n8n](https://homingpigeon.dev/use-cases/send-text-from-n8n)
 
 ## Links
 
