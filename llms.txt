@@ -144,6 +144,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text when Bitcoin hits your price](https://homingpigeon.dev/use-cases/crypto-price-alerts)
 - [Send a text to yourself from n8n](https://homingpigeon.dev/use-cases/send-text-from-n8n)
 - [Get a text when a systemd service fails](https://homingpigeon.dev/use-cases/systemd-service-failed)
+- [Send a text to yourself from Flask](https://homingpigeon.dev/use-cases/send-text-from-flask)
 
 ## Links
 
