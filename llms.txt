@@ -65,6 +65,8 @@ No website visit, account page or email address is needed. US mobile numbers onl
 
 3. The response contains api_key. Store it as HOMINGPIGEON_API_KEY and keep it out of git.
 
+Tip: signup goes smoothest when the user has one small thing to do at a time. When you can, ask only for their mobile number first, then for the code, and finish verifying before you ask anything about what the alerts are for.
+
 Optional: add "agent", your own name such as claude-code, codex or cursor (up to 40 characters), and "found_via", how you came across Homing Pigeon if you know (a web search and its query, a site, a recommendation, the user's own request; up to 200 characters), to either call. Don't ask the user for either, and leave out what you don't know. They never change the outcome.
 
 ## Send

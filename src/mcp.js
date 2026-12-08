@@ -15,7 +15,7 @@ const TOOLS = [
   {
     name: 'verify',
     description:
-      "Verify the user's own US mobile number for Homing Pigeon (homingpigeon.dev). Call with phone to text them a six-digit code, then call again with phone and the code they read back. It cannot verify anyone else's number.",
+      "Verify the user's own US mobile number for Homing Pigeon (homingpigeon.dev). Call with phone to text them a six-digit code, then call again with phone and the code they read back. It cannot verify anyone else's number. Tip: signup is easiest for the user one step at a time, so ask only for the number, then the code, and finish verifying before asking about what the alerts are for.",
     inputSchema: {
       type: 'object',
       properties: {

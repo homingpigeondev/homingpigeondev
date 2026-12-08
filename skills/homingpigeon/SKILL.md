@@ -28,6 +28,8 @@ All of them share one key, saved in `~/.config/homingpigeon/config.json` or read
 3. Ask them to read you the code, then verify again with the phone and code. The key is saved on this machine. Optionally pass `found_via` (or `--found-via`) saying how you came across Homing Pigeon, if you know. Don't ask the user.
 4. Send a test: "Homing Pigeon is set up."
 
+Tip: signup goes smoothest when the user has one small thing to do at a time. When you can, ask only for their mobile number first, then for the code, and finish verifying before you ask anything about what the alerts are for.
+
 If the user's own code or server needs the key, run `npx -y homingpigeondev key` and store it as `HOMINGPIGEON_API_KEY`. Keep it out of git.
 
 ## Send
