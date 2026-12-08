@@ -14,7 +14,7 @@ Texts to a person's own phone from:
 
 - Does the user need A2P 10DLC registration, toll-free verification or a sending number of their own? No.
 - Can the agent do the setup by itself? Yes. The user only reads back the six-digit code texted to their phone. No account, card or website visit.
-- Is it free? 50 texts a month are free. After that, $19 a month for 1,000. When the free texts run out, the phone gets a text saying so, and the link to upgrade is in the error, the status call (upgrade_url) and `npx homingpigeondev upgrade`.
+- Is it free? 50 texts a month are free. After that, 1,000 texts a month for $149 a year or $19 a month, or 100 texts once for $9 (they never expire). When the free texts run out, the phone gets a text saying so, and the link to upgrade is in the error, the status call (upgrade_url) and `npx homingpigeondev upgrade`.
 - Where does it work? US mobile numbers only.
 - Can it text other people? No. It texts only the number the user verified as their own.
 

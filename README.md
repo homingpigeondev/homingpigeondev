@@ -86,7 +86,7 @@ homingpigeon status
 homingpigeon upgrade
 ```
 
-`homingpigeon upgrade` prints the link to the paid plan ($19 a month for 1,000 texts), or to manage it if you already pay. `pigeon` works as a short alias. Add `--json` for machine-readable output. If `HOMINGPIGEON_API_KEY` is set, it is used instead of the saved key.
+`homingpigeon upgrade` prints the link to get more texts (1,000 a month for $149 a year or $19 a month, or 100 once for $9), or to manage your plan if you already pay. `pigeon` works as a short alias. Add `--json` for machine-readable output. If `HOMINGPIGEON_API_KEY` is set, it is used instead of the saved key.
 
 ## Use it from Python
 

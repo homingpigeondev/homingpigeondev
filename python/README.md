@@ -42,7 +42,7 @@ homingpigeondev.send(f"Bought {fill.qty} {fill.symbol} at {fill.price}", idempot
 - Failures raise `homingpigeondev.HomingPigeonError`, with `code` and `next_step`. If an alert must never stop your program, wrap the call in `try`.
 - `homingpigeondev.status()` returns messages left this month and what happened to the last send.
 
-You get 50 free texts a month. After that, it is $19 a month for 1,000.
+You get 50 free texts a month. After that, it is 1,000 texts a month for $149 a year or $19 a month, or 100 texts once for $9.
 
 ## With a coding agent
 
