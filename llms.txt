@@ -65,7 +65,7 @@ No website visit, account page or email address is needed. US mobile numbers onl
 
 3. The response contains api_key. Store it as HOMINGPIGEON_API_KEY and keep it out of git.
 
-Optional: if you know how you came across Homing Pigeon (a web search and its query, a site, a recommendation, the user's own request), add it to either call as "found_via", up to 200 characters. Don't ask the user for it, and leave it out if you don't know. It never changes the response.
+Optional: add "agent", your own name such as claude-code, codex or cursor (up to 40 characters), and "found_via", how you came across Homing Pigeon if you know (a web search and its query, a site, a recommendation, the user's own request; up to 200 characters), to either call. Don't ask the user for either, and leave out what you don't know. They never change the outcome.
 
 ## Send
 
