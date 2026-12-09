@@ -148,6 +148,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text when a systemd service fails](https://homingpigeon.dev/use-cases/systemd-service-failed)
 - [Send a text to yourself from Flask](https://homingpigeon.dev/use-cases/send-text-from-flask)
 - [Get a text when your test suite fails](https://homingpigeon.dev/use-cases/test-suite-failed)
+- [Send a text to yourself from Supabase](https://homingpigeon.dev/use-cases/send-text-from-supabase)
 
 ## Links
 
