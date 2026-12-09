@@ -14,7 +14,7 @@ import tempfile
 import urllib.error
 import urllib.request
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 __all__ = ["send", "status", "verify", "HomingPigeonError"]
 
 DEFAULT_API_URL = "https://homingpigeon.dev"
