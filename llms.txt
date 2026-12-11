@@ -157,6 +157,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Why a text](https://homingpigeon.dev/why-text)
 - [How signup works](https://homingpigeon.dev/how-it-works)
 - [What to get a text about](https://homingpigeon.dev/ideas)
+- [Trust & compliance](https://homingpigeon.dev/compliance)
 - [OpenAPI spec](https://homingpigeon.dev/openapi.json)
 - [npm package](https://www.npmjs.com/package/homingpigeondev)
 - [Python package](https://pypi.org/project/homingpigeondev/)
