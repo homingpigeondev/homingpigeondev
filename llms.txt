@@ -153,6 +153,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text when a customer pays](https://homingpigeon.dev/use-cases/customer-paid)
 - [Get a text when a customer disputes a payment](https://homingpigeon.dev/use-cases/payment-disputed)
 - [Get a text when a customer cancels](https://homingpigeon.dev/use-cases/subscription-canceled)
+- [Get a text when your store gets an order](https://homingpigeon.dev/use-cases/shopify-order)
 
 ## Links
 
