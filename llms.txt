@@ -14,7 +14,7 @@ Texts to a person's own phone from:
 
 - Does the user need A2P 10DLC registration, toll-free verification or a sending number of their own? No.
 - Can the agent do the setup by itself? Yes. The user only reads back the six-digit code texted to their phone. No account, card or website visit.
-- Is it free? 50 texts a month are free. After that, 1,000 texts a month for $149 a year or $19 a month, or 100 texts once for $9 (they never expire). When the free texts run out, the phone gets a text saying so, and the link to upgrade is in the error, the status call (upgrade_url) and `npx homingpigeondev upgrade`.
+- Is it free? 50 texts a month are free for the first 3 months after the number is verified. After that, or for more, 1,000 texts a month for $149 a year or $19 a month, or 100 texts once for $9 (they never expire). When the month's free texts run out (error allowance_exhausted) or the 3 free months end (error free_period_ended), the phone gets one short text saying so, and the link to choose a plan is in the error (buy_url), the status call (upgrade_url) and `npx homingpigeondev upgrade`. The user can also sign in at https://homingpigeon.dev/plans with their phone and a code.
 - Where does it work? US mobile numbers only.
 - Can it text other people? No. It texts only the number the user verified as their own.
 
@@ -88,7 +88,7 @@ From Python, with no dependencies and the same key:
 
    curl https://homingpigeon.dev/v1/status -H "Authorization: Bearer $HOMINGPIGEON_API_KEY"
 
-Reports whether the number is paused, how many messages remain, and what happened to the last send. On the free plan it includes upgrade_url, the link the user opens to pay for more texts. Subscribers get manage_url instead.
+Reports whether the number is paused, how many messages remain, and what happened to the last send. On the free plan it includes free_until (when the free months end), free_period_ended, and upgrade_url, the link the user opens to choose a plan. Subscribers get manage_url instead.
 
 ## Errors
 

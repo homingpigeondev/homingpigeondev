@@ -50,4 +50,4 @@ Always show it at integer multiples of its pixel grid with `image-rendering: pix
 
 ## What we do not show
 
-No dashboards, logins, chat windows or contact lists, because they do not exist. No testimonials, user counts or uptime badges. No third-party logos. No phone numbers. No promotional text in any sample message.
+No dashboards, chat windows or contact lists, because they do not exist. The only sign-ins are the phone code on the Plans page and on the page that connects an AI app. No testimonials, user counts or uptime badges. No third-party logos. No phone numbers. No promotional text in any sample message.

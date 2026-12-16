@@ -47,6 +47,7 @@ Run `npx -y homingpigeondev hook install claude-code` (or `codex` or `cursor`). 
 
 - Every error has a `code` and a `next_step`. Follow the `next_step`.
 - `number_opted_out`: stop. Only the user can resume, by texting START.
+- `allowance_exhausted` or `free_period_ended`: tell the user, and give them the `buy_url` from the error to choose a plan. Do not retry until they have.
 - Never verify a number the user says is someone else's.
 
-Free: 50 texts a month. Paid: $19 a month for 1,000. US mobile numbers only. Terms: https://homingpigeon.dev/terms
+Free: 50 texts a month for the first 3 months. Paid: $19 a month for 1,000. US mobile numbers only. Terms: https://homingpigeon.dev/terms

@@ -71,7 +71,9 @@ async function send(positional, flags) {
 async function status(flags) {
   const s = await api.status();
   const last = s.last_send ? `${s.last_send.status} (${s.last_send.id})` : 'none';
-  const plan = s.upgrade_url ? `\nPlan: free. For more texts, run: homingpigeon upgrade` : s.manage_url ? '\nPlan: paid' : '';
+  const freeUntil = s.free_until ? new Date(s.free_until).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : null;
+  const freeLine = s.free_period_ended ? `free months ended ${freeUntil}` : freeUntil ? `free until ${freeUntil}` : 'free';
+  const plan = s.upgrade_url ? `\nPlan: ${freeLine}. To choose a plan, run: homingpigeon upgrade` : s.manage_url ? '\nPlan: paid' : '';
   print(flags, s, `Phone: ${s.phone}${s.paused ? ' (paused: text START to resume)' : ''}\nMessages left: ${s.messages_remaining}${plan}\nLast send: ${last}`);
 }
 
