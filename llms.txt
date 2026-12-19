@@ -158,6 +158,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a morning text with yesterday’s numbers](https://homingpigeon.dev/use-cases/daily-summary)
 - [Let your coding agent text you](https://homingpigeon.dev/use-cases/coding-agent-texts-you)
 - [Get a text reminder at a time you choose](https://homingpigeon.dev/use-cases/reminder-text)
+- [Get a text when Cursor’s agent finishes](https://homingpigeon.dev/use-cases/cursor-finished)
 
 ## Links
 
