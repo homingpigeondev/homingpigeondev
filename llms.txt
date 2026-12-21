@@ -160,6 +160,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text reminder at a time you choose](https://homingpigeon.dev/use-cases/reminder-text)
 - [Get a text when Cursor’s agent finishes](https://homingpigeon.dev/use-cases/cursor-finished)
 - [Get a text when an earlier appointment opens up](https://homingpigeon.dev/use-cases/appointment-opens)
+- [Get a text when someone mentions your project](https://homingpigeon.dev/use-cases/project-mentioned)
 
 ## Links
 
