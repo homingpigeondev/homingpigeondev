@@ -21,7 +21,7 @@ Texts to a person's own phone from:
 
 ## Add it to a coding agent
 
-MCP server, with the tools verify, send and status:
+MCP server, with the tools verify, send, schedule, watch, list_scheduled, cancel and status:
 
    claude mcp add homingpigeondev -- npx -y homingpigeondev mcp
    claude plugin install homingpigeondev --marketplace homingpigeondev/homingpigeondev
