@@ -52,7 +52,7 @@ In Claude, connect [Homing Pigeon from the connector directory](https://claude.a
 https://homingpigeon.dev/mcp
 ```
 
-In Claude, that is Settings → Connectors → Add custom connector. In ChatGPT, turn on developer mode in settings, then add it as an app. Ask "Text me when we're done" and it can. Texts start with the app's name, such as `[Claude] Draft is ready.`
+In Claude, that is Settings → Connectors → Add custom connector. In ChatGPT (Business and Enterprise plans, on the web), open chatgpt.com/plugins, select the plus button, then Add custom MCP server. Ask "Text me when we're done" and it can. Texts start with the app's name, such as `[Claude] Draft is ready.`
 
 It can also text you later or when something changes, such as "Text me every weekday at 8am to stretch" or "Text me if snow shows up in the forecast." Homing Pigeon's server sends those, so they keep working after the chat ends.
 
