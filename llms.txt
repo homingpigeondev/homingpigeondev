@@ -30,8 +30,8 @@ MCP server, with the tools verify, send, schedule, watch, list_scheduled, cancel
    gemini extensions install https://github.com/homingpigeondev/homingpigeondev
 
 Remote MCP server, with the tools send, schedule, watch, list_scheduled, cancel and status: https://homingpigeon.dev/mcp
-In Claude, ChatGPT and other apps that take a connector URL, the user signs in with their phone number and a six-digit code (OAuth). Coding agents can instead send Authorization: Bearer <HOMINGPIGEON_API_KEY>.
-With the connector, a chat app can text the user now (send), at a set time or on a repeating schedule (schedule), or when a web page or JSON API meets a condition (watch). Homing Pigeon's server sends scheduled texts and runs watches, so they keep working after the chat ends.
+In Claude, it is listed in the connector directory: https://claude.ai/plugins/id/plugin_01P2iVKiA4CWQPr9tdUHxoL7. In ChatGPT and other apps that take a connector URL, add the URL as a custom connector. Either way the user signs in with their phone number and a six-digit code (OAuth). Coding agents can instead send Authorization: Bearer <HOMINGPIGEON_API_KEY>.
+With the connector, a chat app can text the user now (send), at a set time or on a repeating schedule (schedule), or when a web page or JSON API meets a condition (watch). Homing Pigeon's server sends scheduled texts and runs watches, so they keep working after the chat ends. Setup and help for chat apps: https://homingpigeon.dev/connect
 
 Agent Skill, for agents that load skills: https://github.com/homingpigeondev/homingpigeondev/blob/main/skills/homingpigeon/SKILL.md
 

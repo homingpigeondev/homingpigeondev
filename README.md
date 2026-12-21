@@ -46,7 +46,7 @@ Your agent asks for your number, you read back the six-digit code, and the agent
 
 ## Use it in Claude or ChatGPT
 
-Add this URL as a custom connector, then sign in with your phone number and the six-digit code texted to you:
+In Claude, connect [Homing Pigeon from the connector directory](https://claude.ai/plugins/id/plugin_01P2iVKiA4CWQPr9tdUHxoL7). Anywhere else, add this URL as a custom connector. Either way, you sign in with your phone number and the six-digit code texted to you:
 
 ```
 https://homingpigeon.dev/mcp
