@@ -3,19 +3,23 @@ agent to one phone: yours. No carrier registration, no app, no browser signup. F
 
     import homingpigeondev
     homingpigeondev.send("Backup failed on db-1.")
+    homingpigeondev.schedule("Stretch.", cron="0 8 * * 1-5")
+    homingpigeondev.watch("https://shop.example/item", "Back in stock", not_contains="sold out")
 
 The key comes from HOMINGPIGEON_API_KEY, or from the file that verify() and the npm CLI save
 (~/.config/homingpigeon/config.json), so a phone verified once works everywhere on the machine.
 """
 
+import datetime
 import json
 import os
+import re
 import tempfile
 import urllib.error
 import urllib.request
 
-__version__ = "0.1.3"
-__all__ = ["send", "status", "verify", "HomingPigeonError"]
+__version__ = "0.1.4"
+__all__ = ["send", "status", "verify", "schedule", "watch", "list_scheduled", "cancel", "HomingPigeonError"]
 
 DEFAULT_API_URL = "https://homingpigeon.dev"
 
@@ -182,3 +186,90 @@ def verify(phone, code=None, project=None, save=True, timeout=20, found_via=None
     if save and result.get("api_key"):
         _write_config({"apiKey": result["api_key"]})
     return result
+
+
+# Schedules and watches run on Homing Pigeon's server, so nothing has to keep running here.
+
+
+def _local_timezone():
+    """This machine's IANA time zone name, best effort, or None."""
+    tz = os.environ.get("TZ", "").lstrip(":")
+    if "/" in tz and not tz.startswith("/"):
+        return tz
+    try:
+        with open("/etc/timezone", encoding="utf-8") as f:
+            name = f.read().strip()
+        if name:
+            return name
+    except OSError:
+        pass
+    try:
+        target = os.path.realpath("/etc/localtime")
+        if "zoneinfo/" in target:
+            return target.split("zoneinfo/", 1)[1]
+    except OSError:
+        pass
+    return None
+
+
+_HAS_OFFSET = re.compile(r"(Z|[+-]\d{2}:?\d{2})$", re.I)
+
+
+def schedule(message, at=None, cron=None, timezone=None, api_key=None, timeout=20):
+    """Text ``message`` to your phone later: once ``at`` a time, or on a repeating ``cron``.
+
+    ``at`` is an ISO 8601 string or a datetime. ``cron`` has five fields (minute hour
+    day-of-month month day-of-week) and runs at most every 15 minutes. Times without a zone are
+    read in ``timezone`` (an IANA name such as "America/New_York"), which defaults to this
+    machine's. Returns the schedule, with ``id`` and ``next_run_local``.
+    """
+    body = {"message": message}
+    if isinstance(at, datetime.datetime):
+        at = at.isoformat(timespec="minutes")
+    if at is not None:
+        body["at"] = str(at)
+    if cron is not None:
+        body["cron"] = cron
+    needs_zone = cron is not None or (at is not None and not _HAS_OFFSET.search(str(at).strip()))
+    zone = timezone or (_local_timezone() if needs_zone else None)
+    if zone:
+        body["timezone"] = zone
+    return _request("POST", "/v1/schedules", body, api_key=api_key, auth=True, timeout=timeout)
+
+
+def watch(url, message, path=None, contains=None, not_contains=None, above=None, below=None, equals=None,
+          changed=False, every_minutes=None, once=False, api_key=None, timeout=60):
+    """Check ``url`` (a public page or JSON API) and text ``message`` when a condition turns true.
+
+    Give exactly one condition: ``contains``, ``not_contains``, ``above``, ``below``, ``equals`` or
+    ``changed=True``. ``path`` picks a value from JSON, such as "properties.periods[*].shortForecast".
+    It checks every ``every_minutes`` (15 to 1440, default 60) and texts once each time the condition
+    turns true. ``{value}`` in the message is replaced by the value found. ``once=True`` stops after
+    the first text. The first check runs now and its result comes back as ``current_value``.
+    """
+    body = {"url": url, "message": message}
+    for name, value in (("path", path), ("contains", contains), ("not_contains", not_contains),
+                        ("above", above), ("below", below), ("equals", equals), ("every_minutes", every_minutes)):
+        if value is not None:
+            body[name] = value
+    if changed:
+        body["changed"] = True
+    if once:
+        body["once"] = True
+    return _request("POST", "/v1/watches", body, api_key=api_key, auth=True, timeout=timeout)
+
+
+def list_scheduled(api_key=None, timeout=20):
+    """Your schedules and watches: {"schedules": [...], "watches": [...]}."""
+    result = dict(_request("GET", "/v1/schedules", api_key=api_key, auth=True, timeout=timeout))
+    result.update(_request("GET", "/v1/watches", api_key=api_key, auth=True, timeout=timeout))
+    return result
+
+
+def cancel(id, api_key=None, timeout=20):
+    """Cancel a schedule (id starting sch_) or a watch (id starting wch_)."""
+    clean = str(id).strip()
+    kind = "schedules" if clean.startswith("sch_") else "watches" if clean.startswith("wch_") else None
+    if not kind:
+        raise HomingPigeonError("invalid_id", "id must start with sch_ (a schedule) or wch_ (a watch).", "List them with list_scheduled() to find the id.")
+    return _request("DELETE", f"/v1/{kind}/{urllib.request.quote(clean)}", api_key=api_key, auth=True, timeout=timeout)

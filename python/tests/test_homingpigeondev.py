@@ -35,6 +35,16 @@ class Mock(BaseHTTPRequestHandler):
             code, payload = 202, {"status": "code_sent", "phone": "+1 •••-•••-4567"}
         elif self.path == "/v1/send":
             code, payload = 200, {"sent": True, "messages_remaining": 49}
+        elif self.path == "/v1/schedules" and self.command == "POST":
+            code, payload = 201, {"id": "sch_1", "cron": body.get("cron"), "next_run_local": "Mon, Jan 4, 2027, 8:00 AM EST"}
+        elif self.path == "/v1/watches" and self.command == "POST":
+            code, payload = 201, {"id": "wch_1", "current_value": "Sunny", "condition_met_now": False}
+        elif self.path == "/v1/schedules":
+            code, payload = 200, {"schedules": [{"id": "sch_1"}]}
+        elif self.path == "/v1/watches":
+            code, payload = 200, {"watches": [{"id": "wch_1"}]}
+        elif self.command == "DELETE":
+            code, payload = 200, {"id": self.path.rsplit("/", 1)[1], "cancelled": True}
         else:
             code, payload = 200, {"paused": False, "messages_remaining": 49}
         raw = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
@@ -44,7 +54,7 @@ class Mock(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
-    do_GET = do_POST = _handle
+    do_GET = do_POST = do_DELETE = _handle
 
     def log_message(self, *args):
         pass
@@ -205,6 +215,49 @@ class CliTest(Base):
         self.assertIn("key_not_verified", err)
         self.assertEqual(self.run_cli()[0], 2)
 
+
+
+class ScheduleWatchTest(Base):
+    def setUp(self):
+        super().setUp()
+        os.environ["HOMINGPIGEON_API_KEY"] = "hp_env"
+
+    def test_schedule_cron_adds_a_time_zone(self):
+        r = homingpigeondev.schedule("Stretch.", cron="0 8 * * 1-5", timezone="America/Chicago")
+        self.assertEqual(r["id"], "sch_1")
+        self.assertEqual(Mock.requests[-1]["body"], {"message": "Stretch.", "cron": "0 8 * * 1-5", "timezone": "America/Chicago"})
+        homingpigeondev.schedule("x", cron="0 9 * * *")
+        if homingpigeondev._local_timezone():
+            self.assertIn("timezone", Mock.requests[-1]["body"])
+
+    def test_schedule_at_with_offset_sends_no_zone(self):
+        homingpigeondev.schedule("Dentist.", at="2027-01-08T09:00Z")
+        self.assertEqual(Mock.requests[-1]["body"], {"message": "Dentist.", "at": "2027-01-08T09:00Z"})
+
+    def test_watch_sends_only_given_fields(self):
+        r = homingpigeondev.watch("https://a.example/f", "Snow: {value}", path="p[*].x", contains="snow", once=True)
+        self.assertEqual(r["current_value"], "Sunny")
+        self.assertEqual(Mock.requests[-1]["body"], {"url": "https://a.example/f", "message": "Snow: {value}", "path": "p[*].x", "contains": "snow", "once": True})
+
+    def test_list_and_cancel(self):
+        listed = homingpigeondev.list_scheduled()
+        self.assertEqual((listed["schedules"][0]["id"], listed["watches"][0]["id"]), ("sch_1", "wch_1"))
+        self.assertEqual(homingpigeondev.cancel("wch_1")["cancelled"], True)
+        self.assertEqual((Mock.requests[-1]["method"], Mock.requests[-1]["path"]), ("DELETE", "/v1/watches/wch_1"))
+        with self.assertRaises(homingpigeondev.HomingPigeonError) as ctx:
+            homingpigeondev.cancel("nope")
+        self.assertEqual(ctx.exception.code, "invalid_id")
+
+    def test_cli_schedule_and_watch(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(main(["schedule", "Stand", "up", "--cron", "0 8 * * *", "--timezone", "UTC"]), 0)
+            self.assertEqual(main(["watch", "https://a.example/p", "Cheap", "--path", "price", "--below", "100", "--every", "30"]), 0)
+        self.assertIn("Scheduled sch_1", out.getvalue())
+        self.assertIn("Watching wch_1", out.getvalue())
+        self.assertEqual(Mock.requests[-1]["body"], {"url": "https://a.example/p", "message": "Cheap", "path": "price", "below": 100.0, "every_minutes": 30})
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(main(["schedule", "no time"]), 2)
 
 if __name__ == "__main__":
     unittest.main()

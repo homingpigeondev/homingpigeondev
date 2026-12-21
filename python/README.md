@@ -44,6 +44,24 @@ homingpigeondev.send(f"Bought {fill.qty} {fill.symbol} at {fill.price}", idempot
 
 You get 50 free texts a month for your first 3 months. After that, or if you need more, it is 1,000 texts a month for $149 a year or $19 a month, or 100 texts once for $9.
 
+## Texts later, or when a page changes
+
+Homing Pigeon's server sends these, so your computer can be off. Each text counts against your monthly allowance, and a number can have up to 10 at once.
+
+```python
+homingpigeondev.schedule("Dentist at 10.", at="2027-01-08T09:00")
+homingpigeondev.schedule("Stretch.", cron="0 8 * * 1-5")
+homingpigeondev.watch("https://shop.example/item", "Back in stock", not_contains="sold out")
+homingpigeondev.watch(
+    "https://api.weather.gov/gridpoints/OKX/33,35/forecast", "Snow: {value}",
+    path="properties.periods[*].shortForecast", contains="snow",
+)
+homingpigeondev.list_scheduled()
+homingpigeondev.cancel("wch_...")
+```
+
+Times without a zone use this machine's time zone, or pass `timezone="America/New_York"`. Repeats run at most every 15 minutes. A watch checks every hour by default (`every_minutes` from 15 to 1440) and texts once each time its condition turns true: `contains`, `not_contains`, `above`, `below`, `equals` or `changed=True`, with `path` to pick a value from JSON. `{value}` in the message is replaced by what it found. The same commands work as `python -m homingpigeondev schedule`, `watch`, `scheduled` and `cancel`.
+
 ## With a coding agent
 
 Tell your agent:
