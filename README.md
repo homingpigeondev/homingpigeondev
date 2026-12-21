@@ -10,7 +10,7 @@ Messages go only to the US mobile number you verified. There is no "to" field.
 
 ## Set up with a coding agent
 
-Add the MCP server, and your agent gets three tools: `verify`, `send` and `status`.
+Add the MCP server, and your agent gets the tools `verify`, `send`, `schedule`, `watch`, `list_scheduled`, `cancel` and `status`.
 
 ```sh
 # Claude Code
@@ -53,6 +53,24 @@ https://homingpigeon.dev/mcp
 ```
 
 In Claude, that is Settings → Connectors → Add custom connector. In ChatGPT, turn on developer mode in settings, then add it as an app. Ask "Text me when we're done" and it can. Texts start with the app's name, such as `[Claude] Draft is ready.`
+
+It can also text you later or when something changes, such as "Text me every weekday at 8am to stretch" or "Text me if snow shows up in the forecast." Homing Pigeon's server sends those, so they keep working after the chat ends.
+
+## Texts at a set time, or when a page changes
+
+Schedules and watches run on Homing Pigeon's server, so nothing has to stay running on your computer. Each text counts against your monthly allowance, and a number can have up to 10 at once.
+
+```sh
+homingpigeon schedule "Dentist at 10." --at 2027-01-08T09:00
+homingpigeon schedule "Stretch." --cron "0 8 * * 1-5"
+homingpigeon watch https://shop.example/item "Back in stock" --not-contains "sold out"
+homingpigeon watch https://api.weather.gov/gridpoints/OKX/33,35/forecast "Snow: {value}" \
+  --path "properties.periods[*].shortForecast" --contains snow
+homingpigeon scheduled
+homingpigeon cancel wch_...
+```
+
+Times without a zone use your computer's time zone, or add `--timezone America/New_York`. Repeats run at most every 15 minutes. A watch checks every hour by default (`--every 15` to `--every 1440` minutes) and texts once each time its condition turns true: `--contains`, `--not-contains`, `--above`, `--below`, `--equals` or `--changed`, with `--path` to pick a value from JSON. `{value}` in the message is replaced by what it found. The API is `/v1/schedules` and `/v1/watches`, described in [llms.txt](llms.txt).
 
 ## Get a text when your agent finishes or needs you
 

@@ -106,3 +106,28 @@ test('verify reports the agent running it and passes found_via, without changing
   assert.equal(call.body.agent, 'claude-code');
   assert.equal(call.body.found_via, 'web search: text alerts from code');
 });
+
+test('schedule, watch, scheduled and cancel', async () => {
+  await signIn();
+  const s = await run(['schedule', 'Stand', 'up', '--cron', '0 8 * * *', '--timezone', 'America/New_York']);
+  assert.equal(s.code, 0, s.stderr);
+  assert.match(s.stdout, /Scheduled sch_1\. Next: Mon, Jan 4/);
+  const sent = api.calls.find((c) => c.url === '/v1/schedules' && c.method === 'POST');
+  assert.equal(sent.body.message, 'Stand up');
+  assert.equal(sent.body.timezone, 'America/New_York');
+  const w = await run(['watch', 'https://a.example/f', 'Snow:', '{value}', '--path', 'p[*].x', '--contains', 'snow', '--every', '30', '--once']);
+  assert.equal(w.code, 0, w.stderr);
+  const wb = api.calls.find((c) => c.url === '/v1/watches' && c.method === 'POST').body;
+  assert.deepEqual(wb, { url: 'https://a.example/f', message: 'Snow: {value}', path: 'p[*].x', contains: 'snow', once: true, every_minutes: 30 });
+  assert.match(w.stdout, /Watching wch_1 every 30 minutes\. Current value: Sunny/);
+  const below = await run(['watch', 'https://a.example/p', 'Cheap', '--path', 'price', '--below', '100']);
+  assert.equal(api.calls.filter((c) => c.url === '/v1/watches' && c.method === 'POST')[1].body.below, 100);
+  assert.equal(below.code, 0);
+  const l = await run(['scheduled']);
+  assert.match(l.stdout, /sch_1/);
+  assert.match(l.stdout, /wch_1/);
+  const c = await run(['cancel', 'sch_1']);
+  assert.match(c.stdout, /Cancelled sch_1/);
+  const missing = await run(['schedule', 'no time']);
+  assert.equal(missing.code, 1);
+});

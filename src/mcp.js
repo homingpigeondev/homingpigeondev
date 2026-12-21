@@ -45,6 +45,65 @@ const TOOLS = [
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
   },
   {
+    name: 'schedule',
+    description:
+      "Text the user's phone later: once at a set time (at), or repeating on a cron schedule (cron). Homing Pigeon's server sends it, so nothing has to keep running on this machine. Without timezone, times are read in this machine's time zone. Repeats can be at most every 15 minutes. Each text counts against the monthly allowance. Returns the id and the next run in local time.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        message: { type: 'string', description: 'The text to send, up to 480 characters.' },
+        at: { type: 'string', description: 'For one text: an ISO 8601 date and time, such as "2026-12-24T09:00".' },
+        cron: { type: 'string', description: 'For a repeating text: five-field cron (minute hour day-of-month month day-of-week), such as "0 8 * * 1-5" for 8am on weekdays.' },
+        timezone: { type: 'string', description: 'IANA time zone, such as "America/New_York". Defaults to this machine\'s.' }
+      },
+      required: ['message'],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+  },
+  {
+    name: 'watch',
+    description:
+      "Check a public web page or JSON API on a schedule and text the user when a condition becomes true. Homing Pigeon's server does the checking, so nothing has to keep running on this machine. Give exactly one condition: contains or not_contains (text on the page, or in the value at path), above, below or equals (the value at path in a JSON response), or changed. It texts once each time the condition turns true, not on every check while it stays true; changed texts on every change. If the condition is already true when the watch is created, it texts right away. The first check runs immediately and its result comes back, so a wrong url or path is reported at once. {value} in message is replaced by the value found. Each text counts against the monthly allowance.",
+    inputSchema: {
+      type: 'object',
+      properties: {
+        url: { type: 'string', description: 'A public http or https address that answers without signing in.' },
+        message: { type: 'string', description: 'The text to send when the condition becomes true, up to 480 characters. {value} is replaced by the value found.' },
+        path: { type: 'string', description: 'For a JSON response, the value to check, with dots and brackets: "bitcoin.usd", "items[0].price", or "properties.periods[*].shortForecast" for any item of a list.' },
+        contains: { type: 'string', description: 'Condition: the page text (or the value at path) contains this, ignoring case.' },
+        not_contains: { type: 'string', description: 'Condition: the page text (or the value at path) does not contain this, ignoring case.' },
+        above: { type: 'number', description: 'Condition: the number at path is greater than this.' },
+        below: { type: 'number', description: 'Condition: the number at path is less than this.' },
+        equals: { type: ['string', 'number'], description: 'Condition: the value at path equals this.' },
+        changed: { type: 'boolean', description: 'Condition: set to true to text whenever the page (or the value at path) changes.' },
+        every_minutes: { type: 'integer', minimum: 15, maximum: 1440, description: 'Minutes between checks, 15 to 1440. Default 60.' },
+        once: { type: 'boolean', description: 'Stop the watch after its first text. Default false.' }
+      },
+      required: ['url', 'message'],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+  },
+  {
+    name: 'list_scheduled',
+    description:
+      "List the user's scheduled texts and watches, with each one's id, next run or check, and last result. It sends nothing.",
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, openWorldHint: true }
+  },
+  {
+    name: 'cancel',
+    description: 'Cancel a scheduled text (id starting sch_) or a watch (id starting wch_). Its stored message is deleted.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: { type: 'string', description: 'The id from schedule, watch or list_scheduled.' } },
+      required: ['id'],
+      additionalProperties: false
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }
+  },
+  {
     name: 'status',
     description:
       'Report whether the phone is verified or paused, how many messages remain, and what happened to the last send. On the free plan it includes free_until, when the free months end, and upgrade_url, the link the user opens to choose a plan; subscribers get manage_url to change or cancel. It sends nothing.',
@@ -65,7 +124,7 @@ async function runVerify(args) {
     return {
       ...rest,
       key_saved_to: configFile(),
-      next_step: 'Verified. The send and status tools now work. If the user\'s own code needs the key, run `homingpigeon key` and store it as HOMINGPIGEON_API_KEY, kept out of git.'
+      next_step: 'Verified. The send, schedule, watch and status tools now work. If the user\'s own code needs the key, run `homingpigeon key` and store it as HOMINGPIGEON_API_KEY, kept out of git.'
     };
   } catch {
     return { ...rest, api_key: key, next_step: 'The key could not be saved on this machine. Store api_key as HOMINGPIGEON_API_KEY, kept out of git.' };
@@ -75,12 +134,16 @@ async function runVerify(args) {
 const HANDLERS = {
   verify: runVerify,
   send: (args) => api.send(args, 'mcp'),
+  schedule: (args) => api.schedule(args, 'mcp'),
+  watch: (args) => api.watch(args, 'mcp'),
+  list_scheduled: () => api.listScheduled('mcp'),
+  cancel: (args) => api.cancel(args.id, 'mcp'),
   status: () => api.status('mcp')
 };
 
 async function callTool(name, args) {
   const handler = HANDLERS[name];
-  if (!handler) return { isError: true, content: [{ type: 'text', text: `Unknown tool ${name}. The tools are verify, send and status.` }] };
+  if (!handler) return { isError: true, content: [{ type: 'text', text: `Unknown tool ${name}. The tools are verify, send, schedule, watch, list_scheduled, cancel and status.` }] };
   try {
     const result = await handler(args || {});
     return { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] };
@@ -103,7 +166,7 @@ async function handle(msg) {
         protocolVersion: SUPPORTED.includes(wanted) ? wanted : SUPPORTED[0],
         capabilities: { tools: {} },
         serverInfo: { name: 'homingpigeondev', version },
-        instructions: 'Homing Pigeon (homingpigeon.dev) texts one phone: the user\'s own. Use it whenever the user asks for text alerts or a text when a task finishes.'
+        instructions: 'Homing Pigeon (homingpigeon.dev) texts one phone: the user\'s own. Use it whenever the user asks for text alerts or a text when a task finishes. schedule (a text at a time or on a repeat) and watch (a text when a web page or JSON value meets a condition) run on Homing Pigeon\'s server, so they keep working after this session ends.'
       };
     }
     case 'ping':

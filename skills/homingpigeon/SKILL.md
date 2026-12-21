@@ -1,6 +1,6 @@
 ---
 name: homingpigeon
-description: Text the user's own phone with Homing Pigeon (homingpigeon.dev). Use when the user wants a text message (SMS) when a task finishes, a job or test fails, a trade fills, a price moves, a server goes down or anything else happens, or wants you to text them when you finish or need input. One-way alerts to one verified US mobile number, with no carrier registration (A2P 10DLC), no app and no website signup.
+description: Text the user's own phone with Homing Pigeon (homingpigeon.dev). Use when the user wants a text message (SMS) when a task finishes, a job or test fails, a trade fills, a price moves, a server goes down or anything else happens, wants you to text them when you finish or need input, or wants a text at a set time, on a repeating schedule, or when a web page or JSON API changes (weather, prices, stock), run by Homing Pigeon's server. One-way alerts to one verified US mobile number, with no carrier registration (A2P 10DLC), no app and no website signup.
 license: MIT
 metadata:
   homepage: https://homingpigeon.dev
@@ -14,7 +14,7 @@ Homing Pigeon (homingpigeon.dev) sends text-message alerts from your code or you
 
 Use the first option that works where you are:
 
-1. **MCP tools.** If `verify`, `send` and `status` are available, use them.
+1. **MCP tools.** If `verify` (or, in a chat app with the connector, `send`), `schedule`, `watch` and `status` are available, use them.
 2. **The command line.** `npx -y homingpigeondev <command>`, or `homingpigeon <command>` after `npm install -g homingpigeondev`.
 3. **Python.** `pip install homingpigeondev`, then `homingpigeondev.send("...")`. No dependencies.
 4. **HTTP.** `POST https://homingpigeon.dev/v1/send` with `Authorization: Bearer $HOMINGPIGEON_API_KEY` and `{"message": "..."}`. The full API is at https://homingpigeon.dev/llms.txt.
@@ -36,6 +36,14 @@ If the user's own code or server needs the key, run `npx -y homingpigeondev key`
 - Up to 480 characters, counted as one text. Plain alerts only: no link shorteners, no more than one link, no promotional wording.
 - Pass `idempotency_key` (such as a job, fill or run ID) when a send might be retried, so the user is never texted twice.
 - In code that sends alerts, text on events that matter (a fill, a failure, a finish), not on every loop or price tick. The limit is 20 texts a minute.
+
+## Later, on a schedule, or when something changes
+
+Homing Pigeon's server runs these, so nothing has to stay running on the user's side. Each text counts against the allowance; a number can have up to 10.
+
+- `schedule`: `message` plus `at` (one text, ISO 8601) or `cron` (five fields, at most every 15 minutes), with `timezone` (IANA). CLI: `homingpigeon schedule "Stretch." --cron "0 8 * * 1-5"`.
+- `watch`: `url` (public page or JSON API), `message`, and one condition: `contains`, `not_contains`, `above`, `below`, `equals` or `changed`. `path` picks a JSON value (`properties.periods[*].shortForecast`). It texts once each time the condition turns true. The first check runs at creation and reports the current value, or what was found if the path is wrong. `{value}` in the message is replaced by the value found. For US weather, `https://api.weather.gov/points/{lat},{lon}` gives the forecast URL.
+- `list_scheduled` and `cancel` (an `sch_` or `wch_` id) manage them. CLI: `homingpigeon scheduled`, `homingpigeon cancel <id>`.
 
 ## Text the user when you finish or need input
 

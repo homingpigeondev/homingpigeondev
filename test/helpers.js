@@ -31,6 +31,16 @@ async function mockApi() {
         if ('to' in body) return fail(400, 'no_to_field', 'Homing Pigeon has no recipient field.', 'Remove the recipient field.');
         return json(202, { id: 'msg_1', status: 'queued', messages_remaining: 49 });
       }
+      if (req.url === '/v1/schedules' && req.method === 'POST') {
+        if (!body.timezone) return fail(400, 'missing_timezone', 'timezone is needed.', 'Add timezone.');
+        return json(201, { id: 'sch_1', message: body.message, cron: body.cron, timezone: body.timezone, next_run_local: 'Mon, Jan 4, 2027, 8:00 AM EST' });
+      }
+      if (req.url === '/v1/watches' && req.method === 'POST') {
+        return json(201, { id: 'wch_1', url: body.url, every_minutes: body.every_minutes || 60, condition_met_now: false, current_value: 'Sunny' });
+      }
+      if (req.url === '/v1/schedules' && req.method === 'GET') return json(200, { schedules: [{ id: 'sch_1', cron: '0 8 * * *', message: 'm', next_run_local: 'x' }] });
+      if (req.url === '/v1/watches' && req.method === 'GET') return json(200, { watches: [{ id: 'wch_1', url: 'https://a.example', condition: { contains: 'snow' }, every_minutes: 60, last_value: 'Sunny' }] });
+      if (req.method === 'DELETE' && /^\/v1\/(schedules|watches)\/(sch|wch)_1$/.test(req.url)) return json(200, { id: req.url.split('/').pop(), cancelled: true });
       if (req.url === '/v1/status') {
         const base = { verified: true, paused: false, phone: '***-***-1234', messages_remaining: 49, last_send: null };
         if (state.plan === 'paid') return json(200, { ...base, plan: 'paid', manage_url: 'https://example.test/buy/1.abc' });

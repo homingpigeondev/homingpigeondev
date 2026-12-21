@@ -20,7 +20,7 @@ const NO_KEY = () =>
     "Verify the user's own phone first: call verify with their number, then again with the six-digit code they receive."
   );
 
-async function request(method, route, { body, auth = false, surface = 'cli' } = {}) {
+async function request(method, route, { body, auth = false, surface = 'cli', timeoutMs = 20000 } = {}) {
   const headers = { 'User-Agent': `homingpigeondev/${version} (${surface})` };
   if (body) headers['Content-Type'] = 'application/json';
   if (auth) {
@@ -35,7 +35,7 @@ async function request(method, route, { body, auth = false, surface = 'cli' } = 
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(20000)
+      signal: AbortSignal.timeout(timeoutMs)
     });
   } catch {
     throw new ApiError('network_error', 'Could not reach Homing Pigeon.', 'Check the connection and try again.');
@@ -58,4 +58,38 @@ const verify = (input, surface, agent = detectAgent()) =>
 const send = (input, surface) => request('POST', '/v1/send', { body: input, auth: true, surface });
 const status = (surface) => request('GET', '/v1/status', { auth: true, surface });
 
-module.exports = { ApiError, verify, send, status };
+// Schedules and watches run on Homing Pigeon's server. A time with no zone is read in this
+// machine's time zone unless the caller gives one.
+function localTimeZone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined;
+  }
+}
+const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/i;
+function withTimeZone(input) {
+  if (input.timezone) return input;
+  const needs = input.cron || (typeof input.at === 'string' && !HAS_OFFSET.test(input.at.trim()));
+  const zone = needs ? localTimeZone() : undefined;
+  return zone ? { ...input, timezone: zone } : input;
+}
+const schedule = (input, surface) => request('POST', '/v1/schedules', { body: withTimeZone(input), auth: true, surface });
+const watch = (input, surface) => request('POST', '/v1/watches', { body: input, auth: true, surface, timeoutMs: 60000 });
+async function listScheduled(surface) {
+  const [s, w] = await Promise.all([
+    request('GET', '/v1/schedules', { auth: true, surface }),
+    request('GET', '/v1/watches', { auth: true, surface })
+  ]);
+  return { ...s, ...w };
+}
+function cancel(id, surface) {
+  const clean = typeof id === 'string' ? id.trim() : '';
+  const kind = clean.startsWith('sch_') ? 'schedules' : clean.startsWith('wch_') ? 'watches' : null;
+  if (!kind) {
+    return Promise.reject(new ApiError('invalid_id', 'id must start with sch_ (a schedule) or wch_ (a watch).', 'List them to find the id.'));
+  }
+  return request('DELETE', `/v1/${kind}/${encodeURIComponent(clean)}`, { auth: true, surface });
+}
+
+module.exports = { ApiError, verify, send, status, schedule, watch, listScheduled, cancel, localTimeZone };

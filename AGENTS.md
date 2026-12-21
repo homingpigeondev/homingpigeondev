@@ -19,6 +19,8 @@ Optional: if you know how you came across Homing Pigeon (a web search and its qu
 
 If their own code needs the key, run `homingpigeon key` and store it as `HOMINGPIGEON_API_KEY`. Keep it out of git.
 
+For a text at a set time or on a repeat, use `schedule` (`homingpigeon schedule "<message>" --at <time>` or `--cron "<cron>"`). For a text when a web page or JSON API meets a condition, use `watch` (`homingpigeon watch <url> "<message>" --contains <text>`). Homing Pigeon's server runs both, so nothing has to stay running here. `list_scheduled` and `cancel` manage them.
+
 To text them when you finish or need input, run `homingpigeon hook install claude-code` (or `codex`, `cursor`). Codex then needs the user to run `/hooks` and trust them.
 
 ## Rules

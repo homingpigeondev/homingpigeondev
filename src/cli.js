@@ -10,12 +10,24 @@ Usage:
   homingpigeon verify <phone> [--project name]    Text a six-digit code to your own phone
   homingpigeon verify <phone> <code>              Finish verifying and save the key
   homingpigeon send <message>                     Text yourself (or pipe the message in)
+  homingpigeon schedule <message> --at <time>     Text yourself later, e.g. --at 2027-01-08T09:00
+  homingpigeon schedule <message> --cron "<cron>" Text yourself on a repeat, e.g. --cron "0 8 * * 1-5"
+  homingpigeon watch <url> <message> --contains <text>
+                                                  Text yourself when a page or JSON API meets a condition
+  homingpigeon scheduled                          List your schedules and watches
+  homingpigeon cancel <id>                        Cancel a schedule or watch
   homingpigeon status                             Show messages left and the last send
   homingpigeon upgrade                            Get the link to pay for more texts (or manage your plan)
   homingpigeon key                                Print the saved key
   homingpigeon hook install <agent> [--after N]   Text you when the agent finishes or waits on you
   homingpigeon hook uninstall <agent>             Remove those hooks
   homingpigeon mcp                                Run the MCP server on stdio
+
+Schedules and watches run on Homing Pigeon's server, so this computer can be off. Times without a zone use
+this computer's time zone (or --timezone America/New_York). Watch conditions: --contains, --not-contains,
+--above N, --below N, --equals X or --changed; --path picks a JSON value (properties.periods[*].shortForecast),
+--every N checks every N minutes (15-1440, default 60), --once stops after the first text. {value} in the
+message is replaced by the value found.
 
 Agents: claude-code, codex, cursor. --after N sets the minutes a turn must run before it texts you (default 5).
 Options: --json prints the raw response, --idempotency-key <key> stops a retried send from double-texting,
@@ -27,7 +39,7 @@ function parse(argv) {
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (!arg.startsWith('--')) positional.push(arg);
-    else if (['--json', '--help', '--version', '--no-open'].includes(arg)) flags[arg.slice(2)] = true;
+    else if (['--json', '--help', '--version', '--no-open', '--changed', '--once'].includes(arg)) flags[arg.slice(2)] = true;
     else {
       flags[arg.slice(2)] = argv[i + 1];
       i += 1;
@@ -75,6 +87,48 @@ async function status(flags) {
   const freeLine = s.free_period_ended ? `free months ended ${freeUntil}` : freeUntil ? `free until ${freeUntil}` : 'free';
   const plan = s.upgrade_url ? `\nPlan: ${freeLine}. To choose a plan, run: homingpigeon upgrade` : s.manage_url ? '\nPlan: paid' : '';
   print(flags, s, `Phone: ${s.phone}${s.paused ? ' (paused: text START to resume)' : ''}\nMessages left: ${s.messages_remaining}${plan}\nLast send: ${last}`);
+}
+
+async function schedule(positional, flags) {
+  const message = positional.join(' ').trim();
+  if (!message || (!flags.at && !flags.cron)) {
+    throw new api.ApiError('invalid_command', 'A message and --at or --cron are required.', 'Run: homingpigeon schedule "Dentist at 10." --at 2027-01-08T09:00');
+  }
+  const r = await api.schedule({ message, at: flags.at, cron: flags.cron, timezone: flags.timezone });
+  print(flags, r, `Scheduled ${r.id}. ${r.cron ? 'Next' : 'It sends'}: ${r.next_run_local}.`);
+}
+
+const NUMBER_FLAGS = ['above', 'below'];
+async function watch(positional, flags) {
+  const [url, ...words] = positional;
+  const message = words.join(' ').trim();
+  if (!url || !message) {
+    throw new api.ApiError('invalid_command', 'A url, a message and a condition are required.', 'Run: homingpigeon watch https://example.com/item "Back in stock" --not-contains "sold out"');
+  }
+  const input = { url, message };
+  for (const [flag, field] of [['contains', 'contains'], ['not-contains', 'not_contains'], ['above', 'above'], ['below', 'below'], ['equals', 'equals'], ['path', 'path']]) {
+    if (flags[flag] !== undefined) input[field] = NUMBER_FLAGS.includes(flag) ? Number(flags[flag]) : flags[flag];
+  }
+  if (flags.changed) input.changed = true;
+  if (flags.once) input.once = true;
+  if (flags.every !== undefined) input.every_minutes = Number(flags.every);
+  const r = await api.watch(input);
+  const now = r.condition_met_now ? (r.texted_now ? ' The condition is already true, so it texted you now.' : ' The condition is already true.') : '';
+  print(flags, r, `Watching${r.id && !r.done ? ` ${r.id}` : ''} every ${r.every_minutes || input.every_minutes || 60} minutes. Current value: ${r.current_value || '(none)'}.${now}`);
+}
+
+async function scheduled(flags) {
+  const r = await api.listScheduled();
+  const lines = [
+    ...r.schedules.map((s) => `${s.id}  ${s.cron ? `cron "${s.cron}"` : 'once'}  next ${s.next_run_local}  "${s.message}"`),
+    ...r.watches.map((w) => `${w.id}  ${w.url}  ${JSON.stringify(w.condition)}  every ${w.every_minutes} min  ${w.last_error ? `error: ${w.last_error}` : `last value: ${w.last_value ?? '-'}`}`)
+  ];
+  print(flags, r, lines.length ? lines.join('\n') : 'No schedules or watches.');
+}
+
+async function cancelCommand(positional, flags) {
+  const r = await api.cancel(positional[0]);
+  print(flags, r, `Cancelled ${r.id}.`);
 }
 
 // Best effort, only for a person at a terminal. Agents and scripts get the printed link.
@@ -140,6 +194,10 @@ async function main(argv) {
     case 'verify': return verify(rest, flags);
     case 'send': return send(rest, flags);
     case 'status': return status(flags);
+    case 'schedule': return schedule(rest, flags);
+    case 'watch': return watch(rest, flags);
+    case 'scheduled': return scheduled(flags);
+    case 'cancel': return cancelCommand(rest, flags);
     case 'upgrade': return upgrade(flags);
     case 'key': return key();
     case 'hook': return hook(rest, flags);

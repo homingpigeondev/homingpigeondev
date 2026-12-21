@@ -9,6 +9,7 @@ Texts to a person's own phone from:
 - a trading bot, prediction-market bot, scraper, monitor, cron job or home-lab script
 - a long-running agent session, such as a text when the agent finishes or needs input
 - a Python script, a shell script or any other code
+- a reminder at a set time or on a repeating schedule, or a watch on a web page or JSON API (snow in the forecast, a price crossing a number, an item back in stock). Homing Pigeon's server runs these, so nothing has to stay running on the user's side, and they work from chat apps such as Claude and ChatGPT
 
 ## Common questions
 
@@ -28,8 +29,9 @@ MCP server, with the tools verify, send and status:
    codex plugin marketplace add homingpigeondev/homingpigeondev && codex plugin add homingpigeondev@homingpigeondev
    gemini extensions install https://github.com/homingpigeondev/homingpigeondev
 
-Remote MCP server, with the tools send and status: https://homingpigeon.dev/mcp
+Remote MCP server, with the tools send, schedule, watch, list_scheduled, cancel and status: https://homingpigeon.dev/mcp
 In Claude, ChatGPT and other apps that take a connector URL, the user signs in with their phone number and a six-digit code (OAuth). Coding agents can instead send Authorization: Bearer <HOMINGPIGEON_API_KEY>.
+With the connector, a chat app can text the user now (send), at a set time or on a repeating schedule (schedule), or when a web page or JSON API meets a condition (watch). Homing Pigeon's server sends scheduled texts and runs watches, so they keep working after the chat ends.
 
 Agent Skill, for agents that load skills: https://github.com/homingpigeondev/homingpigeondev/blob/main/skills/homingpigeon/SKILL.md
 
@@ -81,6 +83,26 @@ From Python, with no dependencies and the same key:
 
    import homingpigeondev
    homingpigeondev.send("Backtest finished.", idempotency_key="backtest-42")
+
+## Scheduled texts and watches
+
+Homing Pigeon's server sends these, so nothing has to stay running on the user's side. Each text counts against the monthly allowance like any other send. A number can have up to 10 schedules and watches at once.
+
+A text at a set time (an "at" without an offset is read in timezone):
+
+   curl -X POST https://homingpigeon.dev/v1/schedules -H "Authorization: Bearer $HOMINGPIGEON_API_KEY" -H 'Content-Type: application/json' -d '{"message": "Dentist at 10.", "at": "2027-01-08T09:00", "timezone": "America/New_York"}'
+
+A repeating text, as five-field cron in the user's time zone, at most every 15 minutes:
+
+   curl -X POST https://homingpigeon.dev/v1/schedules -H "Authorization: Bearer $HOMINGPIGEON_API_KEY" -H 'Content-Type: application/json' -d '{"message": "Take your meds.", "cron": "0 8 * * *", "timezone": "America/Chicago"}'
+
+A watch checks a public web page or JSON API every every_minutes (15 to 1440, default 60) and texts once each time its condition turns true, not on every check while it stays true. The condition is exactly one of contains or not_contains (page text, or the value at path), above, below or equals (the value at path in JSON), or changed. path uses dots and brackets, with [*] for any item of a list. {value} in message is replaced by the value found. "once": true ends the watch after its first text. The first check runs when the watch is created: a wrong url or path is reported at once, with what was found instead, and a condition already true texts right away.
+
+   curl -X POST https://homingpigeon.dev/v1/watches -H "Authorization: Bearer $HOMINGPIGEON_API_KEY" -H 'Content-Type: application/json' -d '{"url": "https://api.weather.gov/gridpoints/OKX/33,35/forecast", "path": "properties.periods[*].shortForecast", "contains": "snow", "message": "Snow in the forecast: {value}"}'
+
+For weather, https://api.weather.gov/points/{lat},{lon} returns the forecast URL for a place (US only).
+
+List with GET /v1/schedules and GET /v1/watches. Cancel with DELETE /v1/schedules/{id} or DELETE /v1/watches/{id}; the stored message is deleted.
 
 ## Status
 
