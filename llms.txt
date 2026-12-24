@@ -183,6 +183,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text when someone mentions your project](https://homingpigeon.dev/use-cases/project-mentioned)
 - [Get a text before your domain expires](https://homingpigeon.dev/use-cases/domain-expiring)
 - [Get a text when your app hits an error](https://homingpigeon.dev/use-cases/app-error)
+- [Get a text when a scheduled job did not run at all](https://homingpigeon.dev/use-cases/job-did-not-run)
 
 ## Links
 
