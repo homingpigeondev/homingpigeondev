@@ -186,6 +186,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text when a scheduled job did not run at all](https://homingpigeon.dev/use-cases/job-did-not-run)
 - [Get a text when your site gets slow](https://homingpigeon.dev/use-cases/site-slow)
 - [Get a text when a service you rely on has an outage](https://homingpigeon.dev/use-cases/service-outage)
+- [Get a text when your app’s container stops](https://homingpigeon.dev/use-cases/container-stopped)
 
 ## Links
 
