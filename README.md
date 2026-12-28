@@ -104,7 +104,7 @@ homingpigeon status
 homingpigeon upgrade
 ```
 
-`homingpigeon upgrade` prints the link to choose a plan (1,000 texts a month for $149 a year or $19 a month, or 100 once for $9), or to manage your plan if you already pay. The first 3 months are free for up to 50 texts a month. You can also sign in at homingpigeon.dev/plans with your phone. `pigeon` works as a short alias. Add `--json` for machine-readable output. If `HOMINGPIGEON_API_KEY` is set, it is used instead of the saved key.
+`homingpigeon upgrade` prints the link to choose a plan (200 texts a month for $39 a year or $5 a month, or $29 once for a 6-month pass that does not renew), or to manage your plan if you already pay. The first 3 months are free for up to 50 texts a month. You can also sign in at homingpigeon.dev/plans with your phone. `pigeon` works as a short alias. Add `--json` for machine-readable output. If `HOMINGPIGEON_API_KEY` is set, it is used instead of the saved key.
 
 ## Use it from Python
 
