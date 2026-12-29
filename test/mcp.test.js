@@ -39,7 +39,11 @@ test('it exposes exactly verify, send, schedule, watch, list_scheduled, cancel a
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((t) => t.name), ['verify', 'send', 'schedule', 'watch', 'list_scheduled', 'cancel', 'status']);
   const send = tools.find((t) => t.name === 'send');
-  assert.equal(send.description, "Send a text message to the account owner's verified phone. The recipient is fixed; `message` is the only required field.");
+  assert.match(send.description, /^Send a text message to the user's own phone.*The recipient is fixed; `message` is the only required field\./);
+  assert.ok(tools.every((t) => t.title && t.description.length > 40 && t.annotations.title === t.title), 'every tool has a title and a real description');
+  assert.ok(tools.every((t) => Object.values(t.inputSchema.properties).every((a) => a.description)), 'every argument is described');
+  assert.deepEqual(tools.filter((t) => t.annotations.readOnlyHint).map((t) => t.name), ['list_scheduled', 'status']);
+  assert.deepEqual(tools.filter((t) => t.annotations.destructiveHint).map((t) => t.name), ['send', 'cancel']);
   assert.deepEqual(send.inputSchema.required, ['message']);
   assert.deepEqual(Object.keys(send.inputSchema.properties).sort(), ['idempotency_key', 'message']);
   assert.equal(client.getServerVersion().name, 'homingpigeondev');

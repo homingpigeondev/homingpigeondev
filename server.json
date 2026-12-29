@@ -8,12 +8,12 @@
     "url": "https://github.com/homingpigeondev/homingpigeondev",
     "source": "github"
   },
-  "version": "0.1.8",
+  "version": "0.1.9",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "homingpigeondev",
-      "version": "0.1.8",
+      "version": "0.1.9",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -38,6 +38,20 @@
       "mimeType": "image/png",
       "sizes": [
         "400x400"
+      ]
+    },
+    {
+      "src": "https://homingpigeon.dev/img/favicon-256.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "256x256"
+      ]
+    },
+    {
+      "src": "https://homingpigeon.dev/img/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
       ]
     }
   ]

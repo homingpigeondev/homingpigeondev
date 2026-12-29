@@ -14,8 +14,9 @@ const SUPPORTED = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const TOOLS = [
   {
     name: 'verify',
+    title: 'Verify my phone',
     description:
-      "Verify the user's own US mobile number for Homing Pigeon (homingpigeon.dev). Call with phone to text them a six-digit code, then call again with phone and the code they read back. It cannot verify anyone else's number.",
+      "Verify the user's own US mobile number for Homing Pigeon (homingpigeon.dev). Call with phone to text them a six-digit code, then call again with phone and the code they read back. It cannot verify anyone else's number. The second call returns the masked number and saves the key on this machine.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -27,31 +28,33 @@ const TOOLS = [
       required: ['phone'],
       additionalProperties: false
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+    annotations: { title: 'Verify my phone', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }
   },
   {
     name: 'send',
+    title: 'Text me',
     description:
-      "Send a text message to the account owner's verified phone. The recipient is fixed; `message` is the only required field.",
+      "Send a text message to the user's own phone, the US mobile number they verified. The recipient is fixed; `message` is the only required field. Use it when the user asks to be texted, now or when something happens. Returns the message id, its status and how many messages remain this month.",
     inputSchema: {
       type: 'object',
       properties: {
-        message: { type: 'string', description: 'The alert text, up to 480 characters.' },
+        message: { type: 'string', description: 'The alert text, up to 480 characters. Plain text, at most one link.' },
         idempotency_key: { type: 'string', description: 'Reuse this on a retry so it cannot double-text.' }
       },
       required: ['message'],
       additionalProperties: false
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+    annotations: { title: 'Text me', readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }
   },
   {
     name: 'schedule',
+    title: 'Schedule a text',
     description:
       "Text the user's phone later: once at a set time (at), or repeating on a cron schedule (cron). Homing Pigeon's server sends it, so nothing has to keep running on this machine. Without timezone, times are read in this machine's time zone. Repeats can be at most every 15 minutes. Each text counts against the monthly allowance. Returns the id and the next run in local time.",
     inputSchema: {
       type: 'object',
       properties: {
-        message: { type: 'string', description: 'The text to send, up to 480 characters.' },
+        message: { type: 'string', description: 'The text to send, up to 480 characters. Plain text, at most one link.' },
         at: { type: 'string', description: 'For one text: an ISO 8601 date and time, such as "2026-12-24T09:00".' },
         cron: { type: 'string', description: 'For a repeating text: five-field cron (minute hour day-of-month month day-of-week), such as "0 8 * * 1-5" for 8am on weekdays.' },
         timezone: { type: 'string', description: 'IANA time zone, such as "America/New_York". Defaults to this machine\'s.' }
@@ -59,10 +62,11 @@ const TOOLS = [
       required: ['message'],
       additionalProperties: false
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+    annotations: { title: 'Schedule a text', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }
   },
   {
     name: 'watch',
+    title: 'Watch a page',
     description:
       "Check a public web page or JSON API on a schedule and text the user when a condition becomes true. Homing Pigeon's server does the checking, so nothing has to keep running on this machine. Give exactly one condition: contains or not_contains (text on the page, or in the value at path), above, below or equals (the value at path in a JSON response), or changed. It texts once each time the condition turns true, not on every check while it stays true; changed texts on every change. If the condition is already true when the watch is created, it texts right away. The first check runs immediately and its result comes back, so a wrong url or path is reported at once. {value} in message is replaced by the value found. Each text counts against the monthly allowance.",
     inputSchema: {
@@ -72,7 +76,7 @@ const TOOLS = [
         message: { type: 'string', description: 'The text to send when the condition becomes true, up to 480 characters. {value} is replaced by the value found.' },
         path: { type: 'string', description: 'For a JSON response, the value to check, with dots and brackets: "bitcoin.usd", "items[0].price", or "properties.periods[*].shortForecast" for any item of a list.' },
         contains: { type: 'string', description: 'Condition: the page text (or the value at path) contains this, ignoring case.' },
-        not_contains: { type: 'string', description: 'Condition: the page text (or the value at path) does not contain this, ignoring case.' },
+        not_contains: { type: 'string', description: 'Condition: the page text (or the value at path) no longer contains this, ignoring case. For example "Sold out".' },
         above: { type: 'number', description: 'Condition: the number at path is greater than this.' },
         below: { type: 'number', description: 'Condition: the number at path is less than this.' },
         equals: { type: ['string', 'number'], description: 'Condition: the value at path equals this.' },
@@ -83,32 +87,35 @@ const TOOLS = [
       required: ['url', 'message'],
       additionalProperties: false
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true }
+    annotations: { title: 'Watch a page', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }
   },
   {
     name: 'list_scheduled',
+    title: 'List schedules and watches',
     description:
-      "List the user's scheduled texts and watches, with each one's id, next run or check, and last result. It sends nothing.",
+      "List the user's scheduled texts and watches, with each one's id, next run or check, and last result (for a watch: the last value seen, whether the condition is met, and any error). It sends nothing.",
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    annotations: { readOnlyHint: true, openWorldHint: true }
+    annotations: { title: 'List schedules and watches', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
   },
   {
     name: 'cancel',
-    description: 'Cancel a scheduled text (id starting sch_) or a watch (id starting wch_). Its stored message is deleted.',
+    title: 'Cancel a schedule or watch',
+    description: 'Cancel a scheduled text (id starting sch_) or a watch (id starting wch_). Its stored message is deleted. Returns the id and cancelled: true.',
     inputSchema: {
       type: 'object',
       properties: { id: { type: 'string', description: 'The id from schedule, watch or list_scheduled.' } },
       required: ['id'],
       additionalProperties: false
     },
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true }
+    annotations: { title: 'Cancel a schedule or watch', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false }
   },
   {
     name: 'status',
+    title: 'Texting status',
     description:
-      'Report whether the phone is verified or paused, how many messages remain, and what happened to the last send. On the free plan it includes free_until, when the free months end, and upgrade_url, the link the user opens to choose a plan; subscribers get manage_url to change or cancel. It sends nothing.',
+      'Report whether the phone is verified or paused, how many messages remain, and what happened to the last send. On the free plan it includes free_until, when the free months end, and upgrade_url, the link the user opens to choose a plan. On a paid plan or a pass it has manage_url instead, and a pass adds pass_until. It sends nothing.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    annotations: { readOnlyHint: true, openWorldHint: true }
+    annotations: { title: 'Texting status', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
   }
 ];
 
@@ -165,7 +172,13 @@ async function handle(msg) {
       return {
         protocolVersion: SUPPORTED.includes(wanted) ? wanted : SUPPORTED[0],
         capabilities: { tools: {} },
-        serverInfo: { name: 'homingpigeondev', version },
+        serverInfo: {
+          name: 'homingpigeondev',
+          title: 'Homing Pigeon',
+          version,
+          websiteUrl: 'https://homingpigeon.dev',
+          icons: [{ src: 'https://homingpigeon.dev/img/icon-400.png', mimeType: 'image/png', sizes: ['400x400'] }]
+        },
         instructions: 'Homing Pigeon (homingpigeon.dev) texts one phone: the user\'s own. Use it whenever the user asks for text alerts or a text when a task finishes. schedule (a text at a time or on a repeat) and watch (a text when a web page or JSON value meets a condition) run on Homing Pigeon\'s server, so they keep working after this session ends.'
       };
     }
