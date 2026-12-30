@@ -189,6 +189,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text when your app’s container stops](https://homingpigeon.dev/use-cases/container-stopped)
 - [Get a text when your cloud bill jumps](https://homingpigeon.dev/use-cases/cloud-bill-jump)
 - [Get a text when your rented GPU sits idle](https://homingpigeon.dev/use-cases/gpu-idle)
+- [Get a text when your job queue backs up](https://homingpigeon.dev/use-cases/queue-backed-up)
 
 ## Links
 
