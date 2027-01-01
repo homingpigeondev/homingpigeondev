@@ -191,6 +191,7 @@ Every error has a code, a message and a next_step. Follow next_step.
 - [Get a text when your rented GPU sits idle](https://homingpigeon.dev/use-cases/gpu-idle)
 - [Get a text when your job queue backs up](https://homingpigeon.dev/use-cases/queue-backed-up)
 - [Get a text when a Kubernetes pod keeps crashing](https://homingpigeon.dev/use-cases/pod-crashing)
+- [Get a text when your data pipeline fails](https://homingpigeon.dev/use-cases/pipeline-failed)
 
 ## Links
 
